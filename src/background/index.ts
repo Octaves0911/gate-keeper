@@ -4,6 +4,7 @@ import {
   getBlockedLog, getCustomRules, getSettings, getVerdict, pruneVerdicts, putVerdict, updateBlocked, setBlockedLog,
 } from '../shared/storage';
 import { TOP_SITES } from '../shared/config';
+import { matchRequest } from '../shared/rulematch';
 import { checkDomain } from '../shared/tier1';
 import type { PageSignals, Verdict } from '../shared/types';
 import { callOffscreen, ensureOffscreen } from './ai';
@@ -65,12 +66,36 @@ async function applyEmergencyBlocklist() {
   for (const d of cfg.emergency_blocklist) await blockDomain(d);
 }
 
+// ---- Custom-rule navigation gate: runs before any trusted-site shortcut ----
+const bypass = new Map<string, number>();
+const bypassKey = (tabId: number, url: string) => `${tabId}:${url}`;
+
+async function gateCustomRules(tabId: number, url: string, host: string): Promise<boolean> {
+  const until = bypass.get(bypassKey(tabId, url));
+  if (until && until > Date.now()) { bypass.delete(bypassKey(tabId, url)); return false; }
+  const rules = (await getCustomRules()).filter((r) => r.enabled && r.spec.target === 'request' && r.spec.action !== 'warn');
+  for (const r of rules) {
+    const m = r.spec.match;
+    if (m.resourceTypes.length && !m.resourceTypes.includes('main_frame')) continue;
+    if (!matchRequest(r.spec, { url, domain: host, initiatorDomain: '', method: 'GET', type: 'main_frame' })) continue;
+    const blocked = r.spec.action === 'block';
+    if (blocked) bump(getTab(tabId), 'blocked'); else bump(getTab(tabId), 'flagged');
+    await logEntry('request', url, host, `${blocked ? 'Blocked' : 'Asked about'} by your rule: ${r.spec.description}`, 'medium', 'rules', blocked ? 'blocked' : 'flagged', undefined, r.spec.description);
+    const q = new URLSearchParams({ tab: String(tabId), u: url, rule: r.spec.description, mode: blocked ? 'block' : 'ask' });
+    await chrome.tabs.update(tabId, { url: chrome.runtime.getURL('src/interstitial/interstitial.html') + '?' + q.toString() }).catch(() => {});
+    return true;
+  }
+  return false;
+}
+
 // ---- Navigation gate: block known-bad domains before they render ----
 chrome.webNavigation.onBeforeNavigate.addListener(async (d) => {
   if (d.frameId !== 0 || !/^https?:/.test(d.url)) return;
   const host = hostnameOf(d.url);
   const reg = registrableDomain(host);
   const t = resetTab(d.tabId, d.url, host);
+  // Custom rules apply to EVERY site, including top, allowlisted and verified ones: check them first.
+  if (await gateCustomRules(d.tabId, d.url, host)) return;
   if (Date.now() - lastNav > 30_000) void chrome.storage.session.set({ lastNav: Date.now() }).catch(() => {});
   lastNav = Date.now();
   // Fast paths first: top sites and allowed sites never wait on anything.
@@ -133,6 +158,11 @@ async function handle(msg: BgMessage, sender: chrome.runtime.MessageSender): Pro
       const host = hostnameOf(msg.url);
       await allowSite(host, 'once');
       await unblockDomain(host);
+      await chrome.tabs.update(msg.tabId, { url: msg.url });
+      return true;
+    }
+    case 'rule-proceed': {
+      bypass.set(bypassKey(msg.tabId, msg.url), Date.now() + 60_000);
       await chrome.tabs.update(msg.tabId, { url: msg.url });
       return true;
     }

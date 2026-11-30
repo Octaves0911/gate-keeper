@@ -21,6 +21,8 @@ function boot() {
   let signalsSent = false;
   let ready = false;
   const ruleHit = new Set<string>();
+  // A custom 'block' rule locks sensitive fields regardless of how trusted the site is.
+  let ruleBlocked = false;
   const locked = new Map<HTMLInputElement, FieldKind>();
 
   const send = (m: BgMessage) => { chrome.runtime.sendMessage(m).catch(() => undefined); };
@@ -78,7 +80,7 @@ function boot() {
   };
   const scan = () => { const m = new Map<HTMLInputElement, FieldKind>(); scanIn(document, m); return m; };
 
-  const shouldLock = () => state === 'checking' || state === 'suspicious' || state === 'malicious';
+  const shouldLock = () => ruleBlocked || state === 'checking' || state === 'suspicious' || state === 'malicious';
 
   const swallow = (e: Event) => { e.preventDefault(); e.stopImmediatePropagation(); };
   const BLOCKED_EVENTS = ['keydown', 'beforeinput', 'paste', 'drop'];
@@ -116,7 +118,7 @@ function boot() {
       if (!r.width || !r.height || r.bottom < 0 || r.top > innerHeight) continue;
       const b = document.createElement('div');
       b.className = 'badge' + (state === 'checking' ? '' : state === 'suspicious' ? ' warn' : ' bad');
-      b.textContent = state === 'checking' ? 'Gatekeeper: checking this site…' : 'Gatekeeper: locked, this site may be fake';
+      b.textContent = ruleBlocked ? 'Gatekeeper: locked by your rule' : state === 'checking' ? 'Gatekeeper: checking this site…' : 'Gatekeeper: locked, this site may be fake';
       b.style.left = Math.max(0, r.left) + 'px';
       b.style.top = Math.max(0, r.top - 22) + 'px';
       frag.appendChild(b);
@@ -163,7 +165,7 @@ function boot() {
       ruleHit.add(r.id);
       send({ type: 'page-rule-hit', ruleId: r.id, url: location.href });
       banner(`Your rule: ${r.spec.description}`, r.spec.action === 'block', false);
-      if (r.spec.action === 'block') for (const [el, k] of scan()) lockField(el, k);
+      if (r.spec.action === 'block') { ruleBlocked = true; applyLock(); }
     }
   }
 
@@ -184,7 +186,7 @@ function boot() {
       state = m.state; verdict = m.verdict;
       applyLock();
       if (state === 'suspicious' && verdict) banner(`Careful: ${verdict.reason || 'this site may not be genuine.'} Password and card fields are locked.`, false, true);
-      else if ((state === 'safe' || state === 'allowed') && ui) ui.bar.style.display = 'none';
+      else if ((state === 'safe' || state === 'allowed') && ui && !ruleHit.size) ui.bar.style.display = 'none';
     } else if (m.type === 'collect-signals') { signalsSent = false; sendSignals(); }
   });
 
@@ -210,13 +212,15 @@ function boot() {
   let pending: Node[] = [];
   let idle = 0;
   new MutationObserver((muts) => {
-    if (!shouldLock() && signalsSent) return;
+    if (!shouldLock() && signalsSent && !pageRules.length) return;
     for (const m of muts) for (const n of m.addedNodes) if (n.nodeType === 1) pending.push(n);
     if (!pending.length || idle) return;
     idle = window.setTimeout(() => {
       idle = 0;
       const batch = pending; pending = [];
       for (const n of batch) if (n.isConnected) applyLock(n as Element);
+      // Fields that appear later (SPAs, step-by-step logins) are checked against page rules too.
+      if (pageRules.length) evaluatePageRules(extractSignals());
       if (!signalsSent) sendSignals();
     }, 60);
   }).observe(document.documentElement, { childList: true, subtree: true });

@@ -11,7 +11,23 @@ const src = q.get('src') ?? 'rules';
 let fake = '';
 try { fake = new URL(url).hostname; } catch { /* ignore */ }
 
+const rule = q.get('rule');
+const mode = q.get('mode') ?? 'block';
 const where = src === 'on-device' ? 'checked on your device' : src === 'cloud' ? 'checked with a cloud model' : 'caught by Gatekeeper rules';
+if (rule) {
+  $('#app').innerHTML = `
+<section class="box" role="alertdialog" aria-labelledby="t" aria-describedby="r">
+  <h1 id="t"><span class="icon" aria-hidden="true">⛔</span>${mode === 'block' ? 'Blocked by your rule' : 'Your rule wants to ask you'}</h1>
+  <p class="reason" id="r">${esc(rule)}</p>
+  <p>You asked Gatekeeper to ${mode === 'block' ? 'block' : 'check with you before opening'} sites like <b>${esc(fake || url)}</b>. Your rules apply to every site, including trusted ones.</p>
+  <div class="btns"><button class="back" id="back" autofocus>Go back</button>${mode === 'ask' ? '<button class="proceed" id="go" type="button">Continue to this site</button>' : ''}</div>
+  <p class="meta">You can turn this rule off any time in the dashboard under My rules.</p>
+</section>`;
+  const b = $('#back'); b.focus();
+  b.onclick = () => sendBg({ type: 'interstitial-back', tabId });
+  const go = document.getElementById('go');
+  if (go) go.onclick = () => sendBg({ type: 'rule-proceed', tabId, url });
+} else {
 $('#app').innerHTML = `
 <section class="box" role="alertdialog" aria-labelledby="t" aria-describedby="r">
   <h1 id="t"><span class="icon" aria-hidden="true">⚠</span>Dangerous website blocked</h1>
@@ -38,3 +54,4 @@ $('#proceed').onclick = () => {
   $('#no').onclick = () => sendBg({ type: 'interstitial-back', tabId });
   $('#no').focus();
 };
+}

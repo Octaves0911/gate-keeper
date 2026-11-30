@@ -110,3 +110,11 @@ test('checkDomain memoises per host and invalidates when brands change', () => {
   assert.equal(a, b);
   assert.equal(checkDomain('hdfcbank-secure-login.com', []), null);
 });
+
+test('custom rules apply to trusted sites too (no verified-site exemption)', () => {
+  const tld = validateRule({ description: 'no xyz', target: 'request', action: 'block', match: { tlds: ['xyz'] }, except: {} });
+  assert.ok(matchRequest(tld, { url: 'https://shop.xyz/', domain: 'shop.xyz', initiatorDomain: '', method: 'GET', type: 'main_frame' }));
+  const dl = validateRule({ description: 'no exe', target: 'download', action: 'block', match: { extensions: ['exe'] }, except: {} });
+  // google.com is a top site; the rule still matches downloads served from it.
+  assert.ok(matchDownload(dl, { filename: 'setup.exe', mime: '', domain: 'www.google.com' }));
+});

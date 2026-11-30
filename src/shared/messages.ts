@@ -14,6 +14,7 @@ export type BgMessage =
   | { type: 'explain'; domain: string }
   | { type: 'interstitial-proceed'; tabId: number; url: string }
   | { type: 'interstitial-back'; tabId: number }
+  | { type: 'rule-proceed'; tabId: number; url: string }
   | { type: 'download-decision'; downloadId: number; keep: boolean }
   | { type: 'get-download-info'; downloadId: number }
   | { type: 'translate-rule'; text: string; seedRequest?: string }

@@ -198,7 +198,7 @@ async function renderRules() {
   const rules = await getCustomRules();
   view.innerHTML = `<div class="grid two">
     <section class="card"><h2>Describe what to block</h2>
-      <p class="muted">Write it in your own words, for example "Never let me download .exe or .apk files". Gatekeeper turns it into a rule you can review first.</p>
+      <p class="muted">Write it in your own words, for example "Never let me download .exe or .apk files". Gatekeeper turns it into a rule you can review first. Rules apply to <b>every</b> site, including trusted and allowed ones.</p>
       <label class="sr" for="rt">Rule description</label><textarea id="rt" placeholder="Block zip downloads except from github.com">${esc(seedText ? '' : '')}</textarea>
       <div class="row"><button class="primary" id="go">Preview rule</button><span id="busy" class="muted"></span></div>
       <div id="pv" aria-live="polite"></div></section>
