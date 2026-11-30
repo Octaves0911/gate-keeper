@@ -151,3 +151,9 @@ Layout: `src/shared` (pure logic, unit-tested), `src/background` (service worker
 * Domain age is not available to an extension, so `domainAgeHint` is always `unavailable`.
 * Pages with no sign-in/payment fields, no brand mention and no Tier 1 flag are marked safe without an AI call (a performance shortcut); fields that appear later re-trigger a check.
 * Android companion (F18), weekly summary (F17) and community-flag aggregation are post-hackathon.
+
+## License
+
+Copyright 2026 Aman Kumar Mallik.
+
+Licensed under the [Apache License, Version 2.0](LICENSE). You may not use this project except in compliance with the License.
