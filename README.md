@@ -8,23 +8,6 @@ Built for #BuildHybridAI 2026 (Web / Chrome). License: Apache 2.0.
 
 A tool that sees every request sees your whole browsing history. Keeping analysis on-device is a privacy feature, not just a speed feature. The cloud receives only minimal extracted signals (domain, title, field types, a few hundred characters of text) for borderline cases, never cookies, form values or full URLs.
 
-## How Gatekeeper compares
-
-Gatekeeper is a first-visit, on-device layer that **complements** Chrome Safe Browsing and similar services. It does not replace them.
-
-![Where Gatekeeper fits](docs/comparison.png)
-
-| | Blocklists and reputation (Safe Browsing, SmartScreen) | Cloud ML scanning (Chrome Enhanced Protection) | Password managers | **Gatekeeper** |
-|---|---|---|---|---|
-| Core method | Known-bad lists and reputation lookups | Server-side analysis of suspicious pages | Won't autofill on a different domain | Rules on every request, AI reads the page |
-| Brand-new fake, first visit | Caught once it is reported or indexed | Can be flagged by ML; more data is shared | Only helps if you notice nothing autofilled | AI judges the page on the first visit |
-| Your browsing data | Checked against Google or Microsoft servers | Shares more activity with Google | Stays in the manager | Stays on device; the cloud sees one page's signals only if needed |
-| Typing a password | Warning when you navigate to a known-bad site | Warning when you navigate | Passive: no warning if you type by hand | Locks password, OTP and card fields until a verdict |
-| Risky downloads | File and URL reputation | File and URL reputation | Not covered | Disguised names, real file type, context (not antivirus) |
-| Explanation and control | Generic warning page | Generic warning page | Not covered | Plain-language reason, log, allow, report, your own rules |
-
-Keep Safe Browsing on. The threat model, hardening choices, what leaves the device, honest limits and sources are in [docs/security-and-comparison.md](docs/security-and-comparison.md).
-
 ## How it works
 
 ![Gatekeeper architecture](docs/architecture.svg)
@@ -54,6 +37,23 @@ interstitial / prompts
 | **Remote Config** | Thresholds, protected-brand list, emergency blocklist, risky extensions, cloud model name (`src/offscreen/cloud.ts`) |
 | **App Check** | Enforced on AI Logic (debug token in this build) |
 | **Anonymous Auth + Firestore** | Write-only community reports (`firestore.rules`) |
+
+## How Gatekeeper compares
+
+Gatekeeper is a first-visit, on-device layer that **complements** Chrome Safe Browsing and similar services. It does not replace them.
+
+![Where Gatekeeper fits](docs/comparison.png)
+
+| | Blocklists and reputation (Safe Browsing, SmartScreen) | Cloud ML scanning (Chrome Enhanced Protection) | Password managers | **Gatekeeper** |
+|---|---|---|---|---|
+| Core method | Known-bad lists and reputation lookups | Server-side analysis of suspicious pages | Won't autofill on a different domain | Rules on every request, AI reads the page |
+| Brand-new fake, first visit | Caught once it is reported or indexed | Can be flagged by ML; more data is shared | Only helps if you notice nothing autofilled | AI judges the page on the first visit |
+| Your browsing data | Checked against Google or Microsoft servers | Shares more activity with Google | Stays in the manager | Stays on device; the cloud sees one page's signals only if needed |
+| Typing a password | Warning when you navigate to a known-bad site | Warning when you navigate | Passive: no warning if you type by hand | Locks password, OTP and card fields until a verdict |
+| Risky downloads | File and URL reputation | File and URL reputation | Not covered | Disguised names, real file type, context (not antivirus) |
+| Explanation and control | Generic warning page | Generic warning page | Not covered | Plain-language reason, log, allow, report, your own rules |
+
+Keep Safe Browsing on. The threat model, hardening choices, what leaves the device, honest limits and sources are in [docs/security-and-comparison.md](docs/security-and-comparison.md).
 
 ## Setup
 
