@@ -62,13 +62,25 @@ function dayChart(days: Array<{ date: string; flagged: number; blocked: number }
 }
 
 async function renderStats() {
-  const [daily, log] = await Promise.all([sendBg<Daily>({ type: 'get-stats' }), getBlockedLog()]);
+  const [dailyRaw, log] = await Promise.all([sendBg<Daily | { error: string } | null>({ type: 'get-stats' }).catch(() => null), getBlockedLog()]);
+  const stale = !dailyRaw || 'error' in dailyRaw;
+  const daily: Daily = stale ? {} : (dailyRaw as Daily);
   const draw = () => {
     const from = Date.now() - statsDays * 86400_000;
+    // The log is a lower bound for flagged/blocked per day, so activity from before the counters
+    // existed still shows up. Requests inspected can only come from the counters.
+    const fromLog: Record<string, { flagged: number; blocked: number }> = {};
+    for (const e of log) {
+      if (e.action === 'allowed') continue;
+      const k = dayStr(e.time);
+      const d = (fromLog[k] ??= { flagged: 0, blocked: 0 });
+      if (e.action === 'blocked') d.blocked++; else d.flagged++;
+    }
     const days = Array.from({ length: statsDays }, (_, i) => {
       const date = dayStr(Date.now() - (statsDays - 1 - i) * 86400_000);
       const d = daily?.[date];
-      return { date, seen: d?.seen ?? 0, flagged: d?.flagged ?? 0, blocked: d?.blocked ?? 0 };
+      const l = fromLog[date];
+      return { date, seen: d?.seen ?? 0, flagged: Math.max(d?.flagged ?? 0, l?.flagged ?? 0), blocked: Math.max(d?.blocked ?? 0, l?.blocked ?? 0) };
     });
     const sum = (k: 'seen' | 'flagged' | 'blocked') => days.reduce((a, d) => a + d[k], 0);
     const seen = sum('seen'), flagged = sum('flagged'), blocked = sum('blocked');
@@ -86,6 +98,7 @@ async function renderStats() {
     const since = Object.keys(daily ?? {}).sort()[0];
     const sevName = ['', 'low', 'medium', 'high'];
     $('#sbody').innerHTML = `
+      ${stale ? '<div class="card" role="alert"><b>Counters unavailable.</b> Reload Gatekeeper on chrome://extensions so the background service worker picks up the new version. Totals below come from the log only.</div>' : ''}
       <div class="kpis">
         <div class="card kpi"><span class="muted">Requests inspected</span><b>${nf(seen)}</b></div>
         <div class="card kpi"><span class="muted">Flagged</span><b class="t-warn">${nf(flagged)}</b></div>
@@ -103,7 +116,7 @@ async function renderStats() {
         <section class="card"><h3>Top domains</h3>${topDomains.length ? `<table><thead><tr><th>Domain</th><th>Items</th><th>Worst severity</th><th>Last seen</th></tr></thead><tbody>${topDomains.map(([d, v]) => `<tr><td class="mono">${esc(d)}</td><td>${v.n}</td><td><span class="chip ${['', '', 'warn', 'bad'][v.sev]}">${sevName[v.sev]}</span></td><td>${fmtTime(v.last)}</td></tr>`).join('')}</tbody></table>` : '<div class="muted">Nothing blocked or flagged in this period.</div>'}</section>
         ${barRows('Top reasons', reasons.map(([k, n]) => [k, n] as [string, number]), 'b-bad', true)}
       </div>
-      <p class="muted">Counting started ${since ?? 'today'}. Totals and the chart come from counters kept on this device; breakdowns come from the blocked and flagged log, which keeps 30 days.</p>`;
+      <p class="muted">Request counts start when this version was installed (${since ?? 'today'}). Flagged and blocked totals never go below what the log holds, and the log keeps 30 days.</p>`;
   };
   view.innerHTML = `<div class="filters"><label class="row">Period <select id="per" aria-label="Period"><option value="7">Last 7 days</option><option value="14">Last 14 days</option><option value="30">Last 30 days</option></select></label><button id="sref">Refresh</button></div><div id="sbody"></div>`;
   const per = $('#per') as HTMLSelectElement;
