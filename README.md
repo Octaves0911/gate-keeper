@@ -38,6 +38,23 @@ interstitial / prompts
 | **App Check** | Enforced on AI Logic (debug token in this build) |
 | **Anonymous Auth + Firestore** | Write-only community reports (`firestore.rules`) |
 
+## Security and comparison
+
+See [docs/security-and-comparison.md](docs/security-and-comparison.md) for the threat model, hardening choices, what leaves the device, honest limits, and a comparison with blocklists, cloud ML scanning and password managers.
+
+![Where Gatekeeper fits](docs/comparison.png)
+
+| | Blocklists and reputation (Safe Browsing, SmartScreen) | Cloud ML scanning (Chrome Enhanced Protection) | Password managers | **Gatekeeper** |
+|---|---|---|---|---|
+| Core method | Known-bad lists and reputation lookups | Server-side analysis of suspicious pages | Won't autofill on a different domain | Rules on every request, AI reads the page |
+| Brand-new fake, first visit | Caught once it is reported or indexed | Can be flagged by ML; more data is shared | Only helps if you notice nothing autofilled | AI judges the page on the first visit |
+| Your browsing data | Checked against Google or Microsoft servers | Shares more activity with Google | Stays in the manager | Stays on device; the cloud sees one page's signals only if needed |
+| Typing a password | Warning when you navigate to a known-bad site | Warning when you navigate | Passive: no warning if you type by hand | Locks password, OTP and card fields until a verdict |
+| Risky downloads | File and URL reputation | File and URL reputation | Not covered | Disguised names, real file type, context (not antivirus) |
+| Explanation and control | Generic warning page | Generic warning page | Not covered | Plain-language reason, log, allow, report, your own rules |
+
+Gatekeeper complements Safe Browsing: keep both on. Sources and honest limits are in [docs/security-and-comparison.md](docs/security-and-comparison.md).
+
 ## Setup
 
 Requirements: Node 20+, Chrome 138+ on desktop.

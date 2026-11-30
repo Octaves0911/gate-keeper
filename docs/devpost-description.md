@@ -36,6 +36,15 @@ Every AI call goes through the Firebase AI Logic SDK in an offscreen document (`
 
 A tool that sees every request sees your whole browsing history. Running analysis on-device is the privacy feature. The cloud only ever receives extracted signals for one page, and only when the local model is missing or unsure: never cookies, form values, full URLs or browsing history. The cloud path is what keeps the product working on machines without Gemini Nano, and it handles the hard cases.
 
+## Security level and how it compares
+
+Gatekeeper is a **complementary layer**: keep Chrome Safe Browsing on. Blocklist and reputation services (Safe Browsing, SmartScreen) catch pages once they are reported and indexed. Chrome's Enhanced Protection adds cloud machine learning but shares more browsing activity with Google. Gatekeeper judges the page itself on the first visit, on the user's device.
+
+- **Defence in depth:** deterministic Tier 1 rules on every request that work without any model; a gate that locks password, OTP and card fields until a verdict and stays locked if the AI fails on a suspicious page; hybrid AI with confidence routing; dynamic request blocking.
+- **The model cannot talk its way past the rules:** page text is untrusted data in every prompt, outputs are schema-validated (parse failure means "suspicious"), and a strong rule hit keeps fields locked even if the model says "safe".
+- **Least privilege and integrity:** App Check with limited-use tokens, write-only Firestore rules, no remotely hosted code, optional `debugger` permission only for Deep scan, custom rules that can add protection but never disable built-ins.
+- **Honest limits:** not antivirus; the field lock is client-side; pages render before the verdict; the model can be wrong; only the top frame is guarded. Full threat model and comparison table: `docs/security-and-comparison.md`.
+
 ## How we built it
 
 Chrome Manifest V3, TypeScript and Vite. Four layers: a content script (signals, field lock), a service worker (Tier 1 rules, verdict router, dynamic `declarativeNetRequest` blocks, download gatekeeper), an offscreen document (Firebase AI Logic) and the extension pages. Page text is treated as untrusted data in every prompt, and Tier 1 rules lock fields independently of the model, so a page crafted to fool the AI still cannot unlock its own password field.

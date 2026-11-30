@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 684" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id="t">Where Gatekeeper fits</title><desc id="d">Comparison of blocklist and reputation services, cloud ML scanning, password managers and Gatekeeper across how they decide, brand-new fake pages, browsing data, typing a password, risky downloads and explanations.</desc>
+<style>.t{font-size:26px;font-weight:700;fill:#14181f}.st{font-size:14px;fill:#566070}.h{font-size:15px;font-weight:700;fill:#14181f}.hs{font-size:11.5px;fill:#566070}.c{font-size:13px;fill:#2b3445}.rl{font-size:13.5px;font-weight:700;fill:#14181f}.g{font-size:13px;fill:#0e3b1f;font-weight:600}.gh{font-size:15px;font-weight:700;fill:#fff}.gs{font-size:11.5px;fill:#d4f1dc}.ft{font-size:14px;font-weight:600;fill:#14181f}</style>
+<rect width="1120" height="684" fill="#fff"/>
+<text class="t" x="24" y="46">Where Gatekeeper fits</text>
+<text class="st" x="24" y="72">A first-visit, on-device layer that complements Safe Browsing. It does not replace it.</text>
+<rect x="220" y="118" width="214" height="62" rx="10" fill="#eef1f6" stroke="#cfd6e2"/>
+<text class="h" x="232" y="144">Blocklists and reputation</text>
+<text class="hs" x="232" y="164">Safe Browsing, SmartScreen</text>
+<rect x="440" y="118" width="214" height="62" rx="10" fill="#eef1f6" stroke="#cfd6e2"/>
+<text class="h" x="452" y="144">Cloud ML scanning</text>
+<text class="hs" x="452" y="164">Chrome Enhanced Protection</text>
+<rect x="660" y="118" width="214" height="62" rx="10" fill="#eef1f6" stroke="#cfd6e2"/>
+<text class="h" x="672" y="144">Password managers</text>
+<text class="hs" x="672" y="164">Domain matching on autofill</text>
+<rect x="880" y="118" width="214" height="62" rx="10" fill="#1f7a3f" stroke="#1f7a3f"/>
+<text class="gh" x="892" y="144">Gatekeeper</text>
+<text class="gs" x="892" y="164">On-device first, cloud for hard cases</text>
+<rect x="24" y="188" width="196" height="66" rx="8" fill="#f3f5f9"/>
+<text class="rl" x="36" y="226.0">How it decides</text>
+<rect x="220" y="188" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="232" y="216.0">Known-bad lists and</text>
+<text class="c" x="232" y="234.0">reputation lookups</text>
+<rect x="440" y="188" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="452" y="216.0">Server-side analysis of</text>
+<text class="c" x="452" y="234.0">suspicious pages</text>
+<rect x="660" y="188" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="672" y="216.0">Will not autofill on a</text>
+<text class="c" x="672" y="234.0">different domain</text>
+<rect x="880" y="188" width="214" height="66" rx="8" fill="#e6f5ea" stroke="#2f8f4e" stroke-width="2"/>
+<text class="g" x="892" y="216.0">Rules on every request,</text>
+<text class="g" x="892" y="234.0">AI reads the page</text>
+<rect x="24" y="260" width="196" height="66" rx="8" fill="#f3f5f9"/>
+<text class="rl" x="36" y="298.0">Brand-new fake, first visit</text>
+<rect x="220" y="260" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="232" y="288.0">Caught once it is</text>
+<text class="c" x="232" y="306.0">reported or indexed</text>
+<rect x="440" y="260" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="452" y="288.0">Can flag with ML,</text>
+<text class="c" x="452" y="306.0">more data is shared</text>
+<rect x="660" y="260" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="672" y="288.0">Only helps if you notice</text>
+<text class="c" x="672" y="306.0">nothing autofilled</text>
+<rect x="880" y="260" width="214" height="66" rx="8" fill="#e6f5ea" stroke="#2f8f4e" stroke-width="2"/>
+<text class="g" x="892" y="288.0">AI judges the page</text>
+<text class="g" x="892" y="306.0">on the first visit</text>
+<rect x="24" y="332" width="196" height="66" rx="8" fill="#f3f5f9"/>
+<text class="rl" x="36" y="370.0">Your browsing data</text>
+<rect x="220" y="332" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="232" y="360.0">Checked against Google</text>
+<text class="c" x="232" y="378.0">or Microsoft servers</text>
+<rect x="440" y="332" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="452" y="360.0">Shares more activity</text>
+<text class="c" x="452" y="378.0">with Google</text>
+<rect x="660" y="332" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="672" y="369.0">Stays in the manager</text>
+<rect x="880" y="332" width="214" height="66" rx="8" fill="#e6f5ea" stroke="#2f8f4e" stroke-width="2"/>
+<text class="g" x="892" y="360.0">Stays on device; cloud sees</text>
+<text class="g" x="892" y="378.0">one page's signals if needed</text>
+<rect x="24" y="404" width="196" height="66" rx="8" fill="#f3f5f9"/>
+<text class="rl" x="36" y="442.0">Typing a password</text>
+<rect x="220" y="404" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="232" y="432.0">Warning when you</text>
+<text class="c" x="232" y="450.0">navigate to a known site</text>
+<rect x="440" y="404" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="452" y="432.0">Warning when you</text>
+<text class="c" x="452" y="450.0">navigate</text>
+<rect x="660" y="404" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="672" y="432.0">Passive: no warning</text>
+<text class="c" x="672" y="450.0">if you type by hand</text>
+<rect x="880" y="404" width="214" height="66" rx="8" fill="#e6f5ea" stroke="#2f8f4e" stroke-width="2"/>
+<text class="g" x="892" y="432.0">Locks password, OTP and card</text>
+<text class="g" x="892" y="450.0">fields until a verdict</text>
+<rect x="24" y="476" width="196" height="66" rx="8" fill="#f3f5f9"/>
+<text class="rl" x="36" y="514.0">Risky downloads</text>
+<rect x="220" y="476" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="232" y="504.0">File and URL</text>
+<text class="c" x="232" y="522.0">reputation</text>
+<rect x="440" y="476" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="452" y="504.0">File and URL</text>
+<text class="c" x="452" y="522.0">reputation</text>
+<rect x="660" y="476" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="672" y="513.0">Not covered</text>
+<rect x="880" y="476" width="214" height="66" rx="8" fill="#e6f5ea" stroke="#2f8f4e" stroke-width="2"/>
+<text class="g" x="892" y="504.0">Disguised names, real file</text>
+<text class="g" x="892" y="522.0">type (not antivirus)</text>
+<rect x="24" y="548" width="196" height="66" rx="8" fill="#f3f5f9"/>
+<text class="rl" x="36" y="586.0">Explains and lets you steer</text>
+<rect x="220" y="548" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="232" y="585.0">Generic warning page</text>
+<rect x="440" y="548" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="452" y="585.0">Generic warning page</text>
+<rect x="660" y="548" width="214" height="66" rx="8" fill="#fff" stroke="#dfe4ec" stroke-width="1"/>
+<text class="c" x="672" y="585.0">Not covered</text>
+<rect x="880" y="548" width="214" height="66" rx="8" fill="#e6f5ea" stroke="#2f8f4e" stroke-width="2"/>
+<text class="g" x="892" y="576.0">Plain reason, log, allow,</text>
+<text class="g" x="892" y="594.0">report, your own rules</text>
+<rect x="24" y="626" width="1072" height="40" rx="10" fill="#fff4de" stroke="#c98a14"/>
+<text class="ft" x="38" y="651">Keep Safe Browsing on. Gatekeeper adds protection for pages no list has seen yet, and keeps analysis on your device.</text>
+</svg>
