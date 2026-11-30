@@ -10,6 +10,8 @@ A tool that sees every request sees your whole browsing history. Keeping analysi
 
 ## How it works
 
+![Gatekeeper architecture](docs/architecture.svg)
+
 ```
 Tab                     Service worker                      Offscreen document
 content script  ──────► Tier 1 rules on every request ─┐     Firebase AI Logic SDK

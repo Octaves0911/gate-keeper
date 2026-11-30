@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 676" role="img" aria-labelledby="t d" font-family="system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title id="t">Gatekeeper architecture</title>
+  <desc id="d">Four extension layers: a content script in the tab, a service worker with Tier 1 rules and a verdict router, an offscreen document hosting Firebase AI Logic with Gemini Nano on-device and a cloud Gemini fallback, and popup, dashboard and warning pages. Three Firebase services support it: App Check, Remote Config, and Authentication with Firestore.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b4559"/></marker>
+    <style>
+      .bg{fill:#fff}
+      .col{fill:#f3f5f9;stroke:#cfd6e2;stroke-width:1.5}
+      .box{fill:#fff;stroke:#9aa7bd;stroke-width:1.5}
+      .dev{fill:#e6f5ea;stroke:#2f8f4e;stroke-width:2}
+      .cld{fill:#e7efff;stroke:#2f62c9;stroke-width:2}
+      .fb{fill:#fff4de;stroke:#c98a14;stroke-width:1.5}
+      .h{font-size:15px;font-weight:700;fill:#14181f}
+      .s{font-size:12.5px;fill:#3b4559}
+      .l{font-size:12px;fill:#3b4559;font-style:italic}
+      .ch{font-size:13px;font-weight:700;fill:#566070;letter-spacing:.06em}
+      .ln{stroke:#3b4559;stroke-width:1.8;fill:none}
+    </style>
+  </defs>
+  <rect class="bg" width="1120" height="676"/>
+  <text x="30" y="34" style="font-size:22px;font-weight:700;fill:#14181f">Gatekeeper: tiered pipeline with Firebase AI Logic hybrid inference</text>
+
+  <!-- column 1: tab -->
+  <rect class="col" x="24" y="56" width="290" height="500" rx="12"/>
+  <text class="ch" x="42" y="80">1  IN THE TAB</text>
+  <rect class="box" x="42" y="96" width="254" height="62" rx="8"/>
+  <text class="h" x="58" y="122">Web page</text><text class="s" x="58" y="142">every request and the rendered DOM</text>
+  <rect class="box" x="42" y="196" width="254" height="136" rx="8"/>
+  <text class="h" x="58" y="222">Content script</text>
+  <text class="s" x="58" y="244">Extracts page signals, not raw HTML</text>
+  <text class="s" x="58" y="264">Locks password, OTP and card fields</text>
+  <text class="s" x="58" y="284">until a safe verdict arrives</text>
+  <text class="s" x="58" y="310">Reads cached verdicts locally (fast path)</text>
+  <rect class="box" x="42" y="388" width="254" height="150" rx="8"/>
+  <text class="ch" x="58" y="410" style="font-size:12px">4  ACTIONS BACK IN THE BROWSER</text>
+  <text class="s" x="58" y="436">Warning interstitial (brand vs real domain)</text>
+  <text class="s" x="58" y="458">Download prompt: Keep or Delete</text>
+  <text class="s" x="58" y="480">Popup · statistics dashboard · request log</text>
+  <text class="s" x="58" y="502">Custom rules · onboarding</text>
+
+  <!-- column 2: service worker -->
+  <rect class="col" x="374" y="56" width="350" height="500" rx="12"/>
+  <text class="ch" x="392" y="80">2  SERVICE WORKER (MV3)</text>
+  <rect class="box" x="392" y="96" width="314" height="92" rx="8"/>
+  <text class="h" x="408" y="120">Tier 1 rule engine, every request</text>
+  <text class="s" x="408" y="141">Look-alike and punycode domains</text>
+  <text class="s" x="408" y="159">Credentials POSTed to another site</text>
+  <text class="s" x="408" y="177">Redirect chains · disguised file types · &lt; 1 ms</text>
+  <rect class="box" x="392" y="208" width="314" height="132" rx="8"/>
+  <text class="h" x="408" y="232">Verdict router</text>
+  <text class="s" x="408" y="254">1  Allowlisted / top sites skip AI</text>
+  <text class="s" x="408" y="273">2  On-device result at or above 0.75 is final</text>
+  <text class="s" x="408" y="292">3  Below that, or no Nano: cloud model</text>
+  <text class="s" x="408" y="311">4  Both fail in 5 s: Tier 1 only, fields stay locked</text>
+  <rect class="box" x="392" y="360" width="314" height="84" rx="8"/>
+  <text class="h" x="408" y="384">Enforcement</text>
+  <text class="s" x="408" y="405">declarativeNetRequest block rules (dynamic)</text>
+  <text class="s" x="408" y="423">Navigation gate · custom rules on every site</text>
+  <rect class="box" x="392" y="464" width="314" height="74" rx="8"/>
+  <text class="h" x="408" y="488">Download gatekeeper</text>
+  <text class="s" x="408" y="509">Pause on start · sniff magic bytes (16-byte range)</text>
+  <text class="s" x="408" y="526">Context check only, no malware scanning</text>
+
+  <!-- column 3: offscreen + firebase -->
+  <rect class="col" x="784" y="56" width="312" height="296" rx="12"/>
+  <text class="ch" x="802" y="80">3  OFFSCREEN DOCUMENT</text>
+  <rect class="box" x="802" y="94" width="276" height="56" rx="8"/>
+  <text class="h" x="818" y="118">Firebase AI Logic SDK</text>
+  <text class="s" x="818" y="137">hybrid inference · structured JSON output</text>
+  <rect class="dev" x="802" y="164" width="276" height="76" rx="8"/>
+  <text class="h" x="818" y="188">Gemini Nano, on-device</text>
+  <text class="s" x="818" y="208">PREFER_ON_DEVICE · private · offline</text>
+  <text class="s" x="818" y="226">source: on-device</text>
+  <rect class="cld" x="802" y="254" width="276" height="84" rx="8"/>
+  <text class="h" x="818" y="278">Cloud Gemini Flash</text>
+  <text class="s" x="818" y="298">ONLY_IN_CLOUD · no Nano or unsure</text>
+  <text class="s" x="818" y="316">Minimal signals only · source: cloud</text>
+
+  <rect class="col" x="784" y="372" width="312" height="184" rx="12"/>
+  <text class="ch" x="802" y="396">FIREBASE SERVICES</text>
+  <rect class="fb" x="802" y="408" width="276" height="40" rx="8"/>
+  <text class="h" x="818" y="433" style="font-size:14px">App Check · guards every AI call</text>
+  <rect class="fb" x="802" y="456" width="276" height="40" rx="8"/>
+  <text class="h" x="818" y="481" style="font-size:14px">Remote Config · thresholds, brands</text>
+  <rect class="fb" x="802" y="504" width="276" height="40" rx="8"/>
+  <text class="h" x="818" y="529" style="font-size:14px">Auth + Firestore · write-only reports</text>
+
+  <!-- arrows -->
+  <path class="ln" marker-end="url(#a)" d="M169 158V196"/>
+  <path class="ln" marker-end="url(#a)" d="M296 262H392"/>
+  <text class="l" x="306" y="254">signals</text>
+  <path class="ln" marker-end="url(#a)" d="M706 274H802"/>
+  <text class="l" x="722" y="266">ask</text>
+  <path class="ln" marker-end="url(#a)" d="M802 322L750 322 750 300 706 300"/>
+  <text class="l" x="730" y="352" style="font-size:11px">verdict + source</text>
+  <path class="ln" marker-end="url(#a)" d="M392 400L350 400 350 450 296 450"/>
+  <text class="l" x="306" y="392">act</text>
+  <path class="ln" marker-end="url(#a)" d="M1040 338V408" stroke-dasharray="5 4"/>
+  <text class="l" x="1032" y="376" text-anchor="end">token · config · reports</text>
+  <path class="ln" marker-end="url(#a)" d="M940 240V254"/>
+
+  <!-- privacy strip -->
+  <rect x="24" y="578" width="1072" height="78" rx="10" fill="#eef7f0" stroke="#2f8f4e" stroke-width="1.5"/>
+  <text class="h" x="42" y="603">Privacy by design</text>
+  <text class="s" x="42" y="624">Stays on the device: request logs, page text, verdicts, allow list. The cloud only sees extracted signals for one page, and only when the local model is</text>
+  <text class="s" x="42" y="640">unavailable or unsure: never cookies, form values, full URLs or browsing history. Reports store the domain, verdict and reason under an anonymous ID.</text>
+</svg>
