@@ -1,4 +1,5 @@
 import { LIMITS } from '../shared/config';
+import { countStat } from './stats';
 import type { PageSignals, PageState, RequestRecord, TabStats, TabStatus, Verdict } from '../shared/types';
 
 export interface TabState {
@@ -27,6 +28,11 @@ export function getTab(tabId: number): TabState {
   }
   return t;
 }
+/** Increment a per-tab counter and the persistent daily counter together. */
+export function bump(t: TabState, k: keyof TabStats): void {
+  t.stats[k]++;
+  countStat(k);
+}
 export const hasTab = (id: number) => tabs.has(id);
 export const allTabs = () => [...tabs.values()];
 export const dropTab = (id: number) => { tabs.delete(id); dirty.delete(id); void chrome.storage.session.remove('tab:' + id).catch(() => {}); };
@@ -44,7 +50,7 @@ export function addRequest(tabId: number, rec: RequestRecord): void {
   const t = getTab(tabId);
   t.requests.push(rec);
   if (t.requests.length > LIMITS.requestLogPerTab) t.requests.splice(0, t.requests.length - LIMITS.requestLogPerTab);
-  t.stats.seen++;
+  bump(t, 'seen');
   schedulePersist(tabId);
 }
 

@@ -8,7 +8,7 @@ import { getConfig } from './config';
 import { blockDomain, isBlocked } from './dnr';
 import { recordTier1 } from './perf';
 import { logEntry, pushState, uid } from './router';
-import { addRequest, getTab, hasTab } from './state';
+import { addRequest, bump, getTab, hasTab } from './state';
 import type { Verdict } from '../shared/types';
 
 interface Pending { rec: RequestRecord; redirects: number; hosts: string[]; }
@@ -37,7 +37,7 @@ function formKeysOf(body?: chrome.webRequest.OnBeforeRequestDetails['requestBody
 function register(tabId: number, hit: Tier1Hit, rec: RequestRecord) {
   const t = getTab(tabId);
   rec.flags.push(hit.code);
-  t.stats.flagged++;
+  bump(t, 'flagged');
   if (!t.tier1Flags.includes(hit.code)) t.tier1Flags.push(hit.code);
   if (hit.severity === 'high' && (hit.code.startsWith('lookalike') || hit.code === 'credential-cross-domain')) t.strongTier1 = true;
   const key = `${tabId}:${rec.domain}:${hit.code}`;
@@ -58,7 +58,7 @@ async function reviewWithAi(tabId: number, rec: RequestRecord, hit: Tier1Hit) {
       payload: { pageDomain: t.domain, requestUrl: u.origin + u.pathname, method: rec.method, type: rec.type, ruleFired: hit.code },
     });
     if (v.verdict === 'malicious' && v.confidence >= cfg.effectiveBlock) {
-      t.stats.blocked++;
+      bump(t, 'blocked');
       await blockDomain(rec.domain);
       await logEntry('request', rec.url, rec.domain, v.reason || hit.reason, 'high', v.source, 'blocked', `AI review of ${hit.code}`);
       await pushState(tabId, 'suspicious', v);
@@ -93,7 +93,7 @@ export function startMonitor(): void {
       if (r.spec.action === 'block') continue; // enforced by declarativeNetRequest
       if (matchRequest(r.spec, { url: d.url, domain: host, initiatorDomain: hostnameOf(initiator), method: d.method, type: d.type })) {
         rec.flags.push('custom-rule');
-        getTab(d.tabId).stats.flagged++;
+        bump(getTab(d.tabId), 'flagged');
         const k = `${d.tabId}:${host}:${r.id}`;
         if (!logged.has(k)) {
           logged.add(k);
@@ -147,7 +147,7 @@ export function startMonitor(): void {
     if (!p || d.tabId < 0 || d.error !== 'net::ERR_BLOCKED_BY_CLIENT' || !hasTab(d.tabId)) return;
     p.rec.blocked = true;
     const t = getTab(d.tabId);
-    t.stats.blocked++;
+    bump(t, 'blocked');
     const host = p.rec.domain;
     const rule = customRules.find((r) => r.spec.action === 'block' &&
       matchRequest(r.spec, { url: d.url, domain: host, initiatorDomain: p.rec.initiator, method: d.method, type: d.type }));

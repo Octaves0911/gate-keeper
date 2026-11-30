@@ -6,6 +6,7 @@ import type { Verdict } from '../shared/types';
 import { callOffscreen } from './ai';
 import { getConfig } from './config';
 import { isAllowed, logEntry } from './router';
+import { countStat } from './stats';
 
 export interface HeldDownload {
   id: number;
@@ -70,6 +71,7 @@ export function startDownloadGatekeeper(): void {
         if (matchDownload(r.spec, { filename, mime: full.mime || '', domain: pageDomain })) {
           if (r.spec.action === 'block') {
             await chrome.downloads.cancel(item.id).catch(() => {});
+            countStat('blocked');
             await logEntry('download', url, domain, `Blocked by your rule: ${r.spec.description}`, 'medium', 'rules', 'blocked', filename, r.spec.description);
             return;
           }
@@ -109,6 +111,7 @@ export function startDownloadGatekeeper(): void {
 
 async function hold(id: number, info: Omit<HeldDownload, 'id'>, severity: 'high' | 'medium', url: string, rule?: string) {
   held.set(id, { id, ...info });
+  countStat('flagged');
   await logEntry('download', url, info.domain, info.reason, severity, info.source, 'held', info.detail || info.filename, rule);
   await chrome.windows.create({
     url: chrome.runtime.getURL(`src/download/download.html?id=${id}`),

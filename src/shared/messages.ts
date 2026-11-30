@@ -28,6 +28,7 @@ export type BgMessage =
   | { type: 'settings-changed' }
   | { type: 'enable-deep-scan'; tabId: number }
   | { type: 'get-perf' }
+  | { type: 'get-stats' }
   | { type: 'clear-log' };
 
 /** Messages sent from the service worker to the offscreen document. */

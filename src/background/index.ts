@@ -15,7 +15,8 @@ import { confirmRule, deleteRule, previewFor, toggleRule, translateRule } from '
 import {
   allowSite, handleSignals, helloReply, interstitialUrl, isAllowed, logEntry, pushState, removeAllow,
 } from './router';
-import { dropTab, getTab, hasTab, resetTab, restoreTabs, toStatus } from './state';
+import { bump, dropTab, getTab, hasTab, resetTab, restoreTabs, toStatus } from './state';
+import { getDailyStats } from './stats';
 import { getPerf } from './perf';
 import { setBadge } from './ui';
 
@@ -81,7 +82,7 @@ chrome.webNavigation.onBeforeNavigate.addListener(async (d) => {
   const emergency = cfg.emergency_blocklist.some((x) => reg === registrableDomain(x));
   if (emergency || (v && v.verdict === 'malicious' && v.confidence >= cfg.effectiveBlock)) {
     const verdict: Verdict = v ?? { verdict: 'malicious', spoof: false, brand: '', confidence: 1, reason: 'This website is on Gatekeeper\'s emergency block list.', source: 'rules' };
-    t.stats.blocked++;
+    bump(t, 'blocked');
     await chrome.tabs.update(d.tabId, { url: interstitialUrl(d.tabId, d.url, verdict) });
     return;
   }
@@ -111,7 +112,7 @@ async function handle(msg: BgMessage, sender: chrome.runtime.MessageSender): Pro
     case 'page-rule-hit': {
       const r = (await getCustomRules()).find((x) => x.id === msg.ruleId);
       if (r && tabId != null) {
-        getTab(tabId).stats.flagged++;
+        bump(getTab(tabId), 'flagged');
         await logEntry('page', msg.url, hostnameOf(msg.url), `Matched your rule: ${r.spec.description}`, 'medium', 'rules', r.spec.action === 'block' ? 'blocked' : 'flagged', undefined, r.spec.description);
       }
       return true;
@@ -184,6 +185,7 @@ async function handle(msg: BgMessage, sender: chrome.runtime.MessageSender): Pro
     case 'settings-changed': invalidateConfig(); await refreshMonitorCache(); return getSettings();
     case 'enable-deep-scan': return deepScan(msg.tabId);
     case 'get-perf': return getPerf();
+    case 'get-stats': return getDailyStats();
     case 'clear-log': await setBlockedLog([]); return true;
     default: return null;
   }

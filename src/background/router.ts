@@ -11,7 +11,7 @@ import { relevantBrands } from '../shared/prompts';
 import { callOffscreen } from './ai';
 import { getConfig } from './config';
 import { blockDomain } from './dnr';
-import { getTab, toStatus } from './state';
+import { bump, getTab, toStatus } from './state';
 import { recordVerdict } from './perf';
 import { setBadge } from './ui';
 
@@ -83,7 +83,7 @@ export async function applyVerdict(tabId: number, url: string, domain: string, v
   await putVerdict(reg, v);
 
   if (v.verdict === 'malicious' && v.confidence >= cfg.effectiveBlock) {
-    t.stats.blocked++;
+    bump(t, 'blocked');
     await logEntry('page', url, domain, v.reason || 'Page imitates a known brand.', 'high', v.source, 'blocked', `${v.brand} impersonation, confidence ${v.confidence.toFixed(2)}`);
     await blockDomain(reg);
     await pushState(tabId, 'malicious', v);
@@ -94,7 +94,7 @@ export async function applyVerdict(tabId: number, url: string, domain: string, v
     await pushState(tabId, 'safe', v);
     return;
   }
-  t.stats.flagged++;
+  bump(t, 'flagged');
   await logEntry('page', url, domain, v.reason || 'Page looks suspicious.', sevFor(v), v.source, 'flagged', `confidence ${v.confidence.toFixed(2)}`);
   await pushState(tabId, 'suspicious', v);
 }
