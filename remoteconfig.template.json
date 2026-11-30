@@ -1,0 +1,46 @@
+{
+  "parameters": {
+    "confidence_threshold": {
+      "defaultValue": {
+        "value": "0.75"
+      },
+      "valueType": "NUMBER",
+      "description": "On-device verdicts below this confidence escalate to the cloud model"
+    },
+    "block_threshold": {
+      "defaultValue": {
+        "value": "0.85"
+      },
+      "valueType": "NUMBER",
+      "description": "Malicious confidence needed to show the full-screen warning"
+    },
+    "protected_brands": {
+      "defaultValue": {
+        "value": "[{\"name\": \"HDFC Bank\", \"domains\": [\"hdfcbank.com\", \"hdfc.com\"], \"keywords\": [\"hdfc\"]}, {\"name\": \"State Bank of India\", \"domains\": [\"onlinesbi.sbi\", \"sbi.co.in\", \"sbi.bank.in\"], \"keywords\": [\"sbi\", \"state bank\"]}, {\"name\": \"ICICI Bank\", \"domains\": [\"icicibank.com\"], \"keywords\": [\"icici\"]}, {\"name\": \"Axis Bank\", \"domains\": [\"axisbank.com\"], \"keywords\": [\"axis bank\"]}, {\"name\": \"Paytm\", \"domains\": [\"paytm.com\"], \"keywords\": [\"paytm\"]}, {\"name\": \"PhonePe\", \"domains\": [\"phonepe.com\"], \"keywords\": [\"phonepe\"]}, {\"name\": \"PayPal\", \"domains\": [\"paypal.com\"], \"keywords\": [\"paypal\"]}, {\"name\": \"Google\", \"domains\": [\"google.com\", \"accounts.google.com\", \"gmail.com\"], \"keywords\": [\"google\", \"gmail\"]}, {\"name\": \"Microsoft\", \"domains\": [\"microsoft.com\", \"live.com\", \"office.com\", \"microsoftonline.com\"], \"keywords\": [\"microsoft\", \"outlook\", \"office 365\"]}, {\"name\": \"Apple\", \"domains\": [\"apple.com\", \"icloud.com\"], \"keywords\": [\"apple id\", \"icloud\"]}, {\"name\": \"Amazon\", \"domains\": [\"amazon.com\", \"amazon.in\"], \"keywords\": [\"amazon\"]}, {\"name\": \"Flipkart\", \"domains\": [\"flipkart.com\"], \"keywords\": [\"flipkart\"]}, {\"name\": \"Netflix\", \"domains\": [\"netflix.com\"], \"keywords\": [\"netflix\"]}, {\"name\": \"Facebook\", \"domains\": [\"facebook.com\", \"fb.com\"], \"keywords\": [\"facebook\"]}, {\"name\": \"Instagram\", \"domains\": [\"instagram.com\"], \"keywords\": [\"instagram\"]}, {\"name\": \"Binance\", \"domains\": [\"binance.com\"], \"keywords\": [\"binance\"]}, {\"name\": \"Coinbase\", \"domains\": [\"coinbase.com\"], \"keywords\": [\"coinbase\"]}, {\"name\": \"Chase\", \"domains\": [\"chase.com\"], \"keywords\": [\"chase\"]}, {\"name\": \"Bank of America\", \"domains\": [\"bankofamerica.com\"], \"keywords\": [\"bank of america\"]}, {\"name\": \"Wells Fargo\", \"domains\": [\"wellsfargo.com\"], \"keywords\": [\"wells fargo\"]}, {\"name\": \"DHL\", \"domains\": [\"dhl.com\"], \"keywords\": [\"dhl\"]}, {\"name\": \"India Post\", \"domains\": [\"indiapost.gov.in\"], \"keywords\": [\"india post\"]}]"
+      },
+      "valueType": "JSON",
+      "description": "Protected brands with official domains; grounds spoof checks"
+    },
+    "emergency_blocklist": {
+      "defaultValue": {
+        "value": "[]"
+      },
+      "valueType": "JSON",
+      "description": "Domains to block immediately"
+    },
+    "risky_extensions": {
+      "defaultValue": {
+        "value": "[\"exe\", \"msi\", \"scr\", \"bat\", \"apk\", \"js\", \"vbs\", \"iso\", \"lnk\"]"
+      },
+      "valueType": "JSON",
+      "description": "Extensions that trigger download checks"
+    },
+    "cloud_model": {
+      "defaultValue": {
+        "value": "gemini-3.6-flash"
+      },
+      "valueType": "STRING",
+      "description": "Cloud Gemini Flash model used for escalation; swap without a release"
+    }
+  }
+}

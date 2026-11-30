@@ -1,0 +1,33 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Community reports are write-only: anonymous signed-in users may create a well-formed
+    // report for themselves. Nobody can read, update or delete from a client.
+    match /reports/{reportId} {
+      allow read, update, delete: if false;
+      allow create: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous'
+        && request.resource.data.keys().hasOnly(['domain', 'kind', 'verdict', 'reason', 'createdAt', 'uid'])
+        && request.resource.data.keys().hasAll(['domain', 'kind', 'verdict', 'reason', 'createdAt', 'uid'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.domain is string
+        && request.resource.data.domain.size() > 0 && request.resource.data.domain.size() <= 253
+        && request.resource.data.kind in ['missed_phish', 'false_alarm']
+        && request.resource.data.verdict is string && request.resource.data.verdict.size() <= 20
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 300
+        && request.resource.data.createdAt == request.time;
+    }
+
+    // Aggregated flags are read-only for clients; written by an admin job or manually.
+    match /community_flags/{domain} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
