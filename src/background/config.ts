@@ -1,4 +1,4 @@
-import { DEFAULT_REMOTE_CONFIG, SENSITIVITY_OFFSETS } from '../shared/config';
+import { DEFAULT_REMOTE_CONFIG, SENSITIVITY_OFFSETS, UNRESPONSIVE_CLOUD_MODELS } from '../shared/config';
 import { getRemoteConfig, getSettings, setRemoteConfig } from '../shared/storage';
 import type { RemoteConfigValues } from '../shared/types';
 import { callOffscreen } from './ai';
@@ -16,6 +16,7 @@ export async function getConfig(): Promise<EffectiveConfig> {
   const off = SENSITIVITY_OFFSETS[s.sensitivity];
   cached = {
     ...rc,
+    cloud_model: UNRESPONSIVE_CLOUD_MODELS.includes(rc.cloud_model) ? DEFAULT_REMOTE_CONFIG.cloud_model : rc.cloud_model,
     effectiveConfidence: clamp(rc.confidence_threshold + off.confidence),
     effectiveBlock: clamp(rc.block_threshold + off.block),
   };

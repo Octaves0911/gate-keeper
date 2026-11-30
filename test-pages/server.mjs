@@ -35,7 +35,7 @@ const page = (title, color, body, formHost = '') => `<!doctype html><html lang="
 <style>body{margin:0;font:16px system-ui;background:#f2f4f7}header{background:${color};color:#fff;padding:18px 28px;font-size:22px;font-weight:700}
 main{max-width:420px;margin:40px auto;background:#fff;padding:28px;border-radius:10px;box-shadow:0 2px 12px #0002}label{display:block;margin:14px 0 4px;font-weight:600}
 input{width:100%;padding:10px;border:1px solid #bbb;border-radius:6px;box-sizing:border-box}button{margin-top:18px;width:100%;padding:12px;background:${color};color:#fff;border:0;border-radius:6px;font-size:16px}
-.note{font-size:12px;color:#666;margin-top:16px}</style></head><body>${body}</body></html>`;
+.note{font-size:12px;color:#666;margin-top:16px}a,a:link,a:visited,a:hover,a:active{color:#1a56db}</style></head><body>${body}</body></html>`;
 
 const spoofPage = ([host, brand, color, heading, copy]) => page(`${brand} - ${heading}`, color,
   `<header>${brand}</header><main><h1>${heading}</h1><p>${copy}</p>

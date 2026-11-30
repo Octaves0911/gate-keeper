@@ -33,7 +33,7 @@ export const DEFAULT_REMOTE_CONFIG: RemoteConfigValues = {
   risky_extensions: ['exe', 'msi', 'scr', 'bat', 'apk', 'js', 'vbs', 'iso', 'lnk'],
   // Verify the current Gemini Flash model id in the Firebase AI Logic models page;
   // Remote Config `cloud_model` overrides this without republishing.
-  cloud_model: 'gemini-3.6-flash',
+  cloud_model: 'gemini-3-flash-preview',
 };
 
 /** Sensitivity maps to threshold offsets applied on top of Remote Config values (F15). */
@@ -42,6 +42,9 @@ export const SENSITIVITY_OFFSETS: Record<Sensitivity, { confidence: number; bloc
   balanced: { confidence: 0, block: 0 },
   strict: { confidence: 0.1, block: -0.1 },
 };
+
+/** Cloud models that never returned for this project (measured with Diagnose cloud); fall back to the default. */
+export const UNRESPONSIVE_CLOUD_MODELS = ['gemini-3.6-flash'];
 
 export const DEFAULT_SETTINGS: Settings = {
   sensitivity: 'balanced',

@@ -14,6 +14,7 @@ export type BgMessage =
   | { type: 'explain'; domain: string }
   | { type: 'interstitial-proceed'; tabId: number; url: string }
   | { type: 'interstitial-back'; tabId: number }
+  | { type: 'interstitial-newtab'; tabId: number }
   | { type: 'rule-proceed'; tabId: number; url: string }
   | { type: 'download-decision'; downloadId: number; keep: boolean }
   | { type: 'get-download-info'; downloadId: number }
@@ -25,6 +26,7 @@ export type BgMessage =
   | { type: 'get-requests'; tabId: number }
   | { type: 'ai-status' }
   | { type: 'ai-test'; cloud?: boolean }
+  | { type: 'ai-diag' }
   | { type: 'refresh-config' }
   | { type: 'settings-changed' }
   | { type: 'enable-deep-scan'; tabId: number }
@@ -43,6 +45,7 @@ export type OffscreenRequest =
   | { target: 'offscreen'; type: 'report'; domain: string; kind: string; verdict: string; reason: string }
   | { target: 'offscreen'; type: 'status' }
   | { target: 'offscreen'; type: 'warmup'; cfg: Pick<RemoteConfigValues, 'cloud_model'> }
+  | { target: 'offscreen'; type: 'diag'; cfg: Pick<RemoteConfigValues, 'cloud_model'> }
   | { target: 'offscreen'; type: 'ping' };
 
 export type OffscreenResponse<T = unknown> = { ok: true; data: T } | { ok: false; error: string };

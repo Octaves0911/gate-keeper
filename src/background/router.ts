@@ -43,10 +43,12 @@ export function uid(): string {
 
 const sevFor = (v: Verdict): Severity => (v.verdict === 'malicious' ? 'high' : v.verdict === 'suspicious' ? 'medium' : 'low');
 
-export function interstitialUrl(tabId: number, url: string, v: Verdict): string {
+export function interstitialUrl(tabId: number, url: string, v: Verdict, committed = false): string {
   const q = new URLSearchParams({
     tab: String(tabId), u: url, brand: v.brand, real: v.realDomain ?? '', reason: v.reason, src: v.source,
   });
+  // c=1: the blocked page had already loaded, so "back" must skip over it (it would just re-trigger the warning).
+  if (committed) q.set('c', '1');
   return chrome.runtime.getURL('src/interstitial/interstitial.html') + '?' + q.toString();
 }
 
@@ -87,7 +89,7 @@ export async function applyVerdict(tabId: number, url: string, domain: string, v
     await logEntry('page', url, domain, v.reason || 'Page imitates a known brand.', 'high', v.source, 'blocked', `${v.brand} impersonation, confidence ${v.confidence.toFixed(2)}`);
     await blockDomain(reg);
     await pushState(tabId, 'malicious', v);
-    await chrome.tabs.update(tabId, { url: interstitialUrl(tabId, url, v) }).catch(() => {});
+    await chrome.tabs.update(tabId, { url: interstitialUrl(tabId, url, v, true) }).catch(() => {});
     return;
   }
   if (v.verdict === 'safe') {
@@ -120,7 +122,7 @@ async function askAi(s: PageSignals, domBrand: string | undefined, cfg: Awaited<
     let v = await callOffscreen<Verdict>({ type: 'spoof', deep: false, ...base });
     // Routing rule 2/3: low-confidence on-device results escalate to the cloud model with more context.
     if (v.source === 'on-device' && v.confidence < cfg.effectiveConfidence) {
-      try { v = await callOffscreen<Verdict>({ type: 'spoof', deep: true, ...base }); } catch { /* keep on-device result */ }
+      try { v = await callOffscreen<Verdict>({ type: 'spoof', deep: true, ...base }, 25000); } catch { /* keep on-device result */ }
     }
     return v;
   } catch {

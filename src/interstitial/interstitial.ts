@@ -11,6 +11,13 @@ const src = q.get('src') ?? 'rules';
 let fake = '';
 try { fake = new URL(url).hostname; } catch { /* ignore */ }
 
+const committed = q.get('c') === '1';
+/** Leave the warning without landing on the blocked page again. */
+function goSafe() {
+  const steps = committed ? 2 : 1;
+  if (history.length > steps) history.go(-steps);
+  else sendBg({ type: 'interstitial-newtab', tabId });
+}
 const rule = q.get('rule');
 const mode = q.get('mode') ?? 'block';
 const where = src === 'on-device' ? 'checked on your device' : src === 'cloud' ? 'checked with a cloud model' : 'caught by Gatekeeper rules';
@@ -24,7 +31,7 @@ if (rule) {
   <p class="meta">You can turn this rule off any time in the dashboard under My rules.</p>
 </section>`;
   const b = $('#back'); b.focus();
-  b.onclick = () => sendBg({ type: 'interstitial-back', tabId });
+  b.onclick = goSafe;
   const go = document.getElementById('go');
   if (go) go.onclick = () => sendBg({ type: 'rule-proceed', tabId, url });
 } else {
@@ -46,12 +53,12 @@ $('#app').innerHTML = `
 </section>`;
 const back = $('#back');
 back.focus();
-back.onclick = () => sendBg({ type: 'interstitial-back', tabId });
+back.onclick = goSafe;
 $('#proceed').onclick = () => {
   $('#confirm').innerHTML = `<div class="confirm" role="alert"><b>Are you sure?</b> This website is very likely fake. Scammers can see anything you type.
     <div class="btns"><button id="yes" type="button">Yes, I understand the risk. Continue</button><button id="no" type="button">No, take me back</button></div></div>`;
   $('#yes').onclick = () => sendBg({ type: 'interstitial-proceed', tabId, url });
-  $('#no').onclick = () => sendBg({ type: 'interstitial-back', tabId });
+  $('#no').onclick = goSafe;
   $('#no').focus();
 };
 }

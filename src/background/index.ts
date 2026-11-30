@@ -28,11 +28,15 @@ void refreshMonitorCache();
 
 // ---- Keep Gemini Nano loaded: a cold load (~8 s) is slower than the whole AI budget ----
 let lastNav = 0;
-async function warmNano() {
-  try {
-    const cfg = await getConfig();
-    await callOffscreen({ type: 'warmup', cfg: { cloud_model: cfg.cloud_model } }, 60000);
-  } catch { /* Nano unavailable or Firebase not ready; the cloud path still works */ }
+let warmInFlight: Promise<void> | null = null;
+function warmNano(): Promise<void> {
+  warmInFlight ??= (async () => {
+    try {
+      const cfg = await getConfig();
+      await callOffscreen({ type: 'warmup', cfg: { cloud_model: cfg.cloud_model } }, 60000);
+    } catch { /* Nano unavailable or Firebase not ready; the cloud path still works */ }
+  })().finally(() => { warmInFlight = null; });
+  return warmInFlight;
 }
 void warmNano();
 chrome.alarms.create('warm', { periodInMinutes: 3 });
@@ -166,6 +170,7 @@ async function handle(msg: BgMessage, sender: chrome.runtime.MessageSender): Pro
       await chrome.tabs.update(msg.tabId, { url: msg.url });
       return true;
     }
+    case 'interstitial-newtab': await chrome.tabs.update(msg.tabId, { url: 'chrome://newtab' }); return true;
     case 'interstitial-back': {
       try {
         const hist = await chrome.tabs.goBack(msg.tabId).then(() => true).catch(() => false);
@@ -208,8 +213,12 @@ async function handle(msg: BgMessage, sender: chrome.runtime.MessageSender): Pro
         type: 'spoof', deep: Boolean(msg.cloud),
         signals: { domain: 'hdfc-secure-login.example', registrableDomain: 'hdfc-secure-login.example', title: 'HDFC NetBanking Login', brandsFound: ['HDFC Bank'], formTargets: ['hdfc-secure-login.example'], hasPassword: true, hasOtp: false, hasCard: false, fieldTypes: ['password'], domainAgeHint: 'unknown', visibleText: 'Welcome to HDFC Bank NetBanking. Enter your customer ID and password.', tier1Flags: ['lookalike-brand-in-domain'] },
         cfg: { protected_brands: cfg.protected_brands, cloud_model: cfg.cloud_model },
-      }, 20000);
+      }, 100000);
       return v;
+    }
+    case 'ai-diag': {
+      const cfg = await getConfig();
+      return callOffscreen({ type: 'diag', cfg: { cloud_model: cfg.cloud_model } }, 240000);
     }
     case 'refresh-config': { const ok = await refreshRemoteConfig(); await refreshMonitorCache(); return ok; }
     case 'settings-changed': invalidateConfig(); await refreshMonitorCache(); return getSettings();

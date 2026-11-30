@@ -1,5 +1,5 @@
 import {
-  GenerativeModel, InferenceMode, Schema, getGenerativeModel, type ModelParams,
+  GenerativeModel, InferenceMode, Schema, ThinkingLevel, getGenerativeModel, type ModelParams,
 } from 'firebase/ai';
 import { getAi } from './firebase';
 import {
@@ -43,7 +43,9 @@ function modelFor(kind: Kind, route: Route, cloudModel: string): GenerativeModel
     model: cloudModel,
     generationConfig: {
       temperature: 0.1,
-      maxOutputTokens: kind === 'rule' ? 700 : 400,
+      // Thinking tokens count against the output budget; a tiny budget came back empty (MAX_TOKENS).
+      maxOutputTokens: kind === 'rule' ? 1200 : 800,
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
       responseMimeType: 'application/json',
       responseSchema: toSchema(JSON_SCHEMAS[kind]),
     },

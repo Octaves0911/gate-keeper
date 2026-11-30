@@ -1,4 +1,4 @@
-import { hostnameOf, registrableDomain, fileExtension } from '../shared/domain';
+import { allExtensions, hostnameOf, registrableDomain, fileExtension } from '../shared/domain';
 import { getCustomRules, getVerdict } from '../shared/storage';
 import { matchDownload } from '../shared/rulematch';
 import { assessDownload, sniffMagic, type DownloadRisk } from '../shared/tier1';
@@ -47,6 +47,12 @@ async function sniff(url: string): Promise<ReturnType<typeof sniffMagic>> {
   } catch {
     return 'unknown';
   }
+}
+
+/** What the file name makes it look like: invoice.pdf.exe pretends to be a PDF document. */
+function claimedLabel(name: string): string {
+  const exts = allExtensions(name);
+  return exts.length >= 2 ? `a .${exts[exts.length - 2]} document` : `.${fileExtension(name) || 'unknown'}`;
 }
 
 const actualLabel = (k: string, name: string) =>
@@ -99,7 +105,7 @@ export function startDownloadGatekeeper(): void {
       } catch { /* rules-only explanation */ }
 
       await hold(item.id, {
-        filename, claimed: `.${fileExtension(filename)}${/\.[a-z0-9]+\.[a-z0-9]+$/i.test(filename) ? ' (document)' : ''}`,
+        filename, claimed: claimedLabel(filename),
         actual: actualLabel(sniffed, filename), domain: pageDomain, reason, detail: risk.detail, source,
       }, risk.risk === 'high' ? 'high' : 'medium', url);
     } catch (e) {
